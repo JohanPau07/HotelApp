@@ -22,14 +22,17 @@ public class FloorController : Controller
     }
 
     public async Task<IActionResult> Index(Guid? blockId)
+      => View(await BuildIndexModelAsync(blockId, null));
+
+    private async Task<FloorIndexViewModel> BuildIndexModelAsync(Guid? blockId, string? error)
     {
-        var model = new FloorIndexViewModel { BlockId = blockId };
+        var model = new FloorIndexViewModel { BlockId = blockId, Error = error };
 
         var result = await _floorService.GetAllAsync();
         if (!result.Success)
         {
-            model.Error = result.Message;
-            return View(model);
+            model.Error ??= result.Message;
+            return model;
         }
 
         model.HotelNames = (await GetHotelsAsync()).ToDictionary(h => h.Id, h => h.Name);
@@ -42,9 +45,8 @@ public class FloorController : Controller
             floors = floors.Where(f => f.BlockId == blockId.Value).ToList();
 
         model.Items = floors.OrderByDescending(f => f.CreatedAt).ToList();
-        return View(model);
+        return model;
     }
-
     public async Task<IActionResult> Create(Guid? returnBlockId)
     {
         var model = new FloorFormViewModel { ReturnBlockId = returnBlockId, BlockId = returnBlockId };
@@ -123,10 +125,7 @@ public class FloorController : Controller
     {
         var result = await _floorService.RemoveAsync(new RemoveDto { Id = id });
         if (!result.Success)
-        {
-            var model = new FloorIndexViewModel { BlockId = blockId, Error = result.Message };
-            return View(nameof(Index), model);
-        }
+            return View(nameof(Index), await BuildIndexModelAsync(blockId, result.Message));
 
         return RedirectToAction(nameof(Index), new { blockId });
     }

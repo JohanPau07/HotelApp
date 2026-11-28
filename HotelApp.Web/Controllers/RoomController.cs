@@ -35,14 +35,17 @@ public class RoomController : Controller
     }
 
     public async Task<IActionResult> Index(Guid? floorId)
+     => View(await BuildIndexModelAsync(floorId, null));
+
+    private async Task<RoomIndexViewModel> BuildIndexModelAsync(Guid? floorId, string? error)
     {
-        var model = new RoomIndexViewModel { FloorId = floorId };
+        var model = new RoomIndexViewModel { FloorId = floorId, Error = error };
 
         var result = await _roomService.GetAllAsync();
         if (!result.Success)
         {
-            model.Error = result.Message;
-            return View(model);
+            model.Error ??= result.Message;
+            return model;
         }
 
         model.FloorLabels = await GetFloorLabelsAsync();
@@ -56,7 +59,7 @@ public class RoomController : Controller
             rooms = rooms.Where(r => r.FloorId == floorId.Value).ToList();
 
         model.Items = rooms.OrderByDescending(r => r.CreatedAt).ToList();
-        return View(model);
+        return model;
     }
 
     public async Task<IActionResult> Create(Guid? returnFloorId)
@@ -143,10 +146,7 @@ public class RoomController : Controller
     {
         var result = await _roomService.RemoveAsync(new RemoveDto { Id = id });
         if (!result.Success)
-        {
-            var model = new RoomIndexViewModel { FloorId = floorId, Error = result.Message };
-            return View(nameof(Index), model);
-        }
+            return View(nameof(Index), await BuildIndexModelAsync(floorId, result.Message));
 
         return RedirectToAction(nameof(Index), new { floorId });
     }

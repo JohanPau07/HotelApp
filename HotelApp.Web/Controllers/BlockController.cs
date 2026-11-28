@@ -20,14 +20,17 @@ public class BlockController : Controller
     }
 
     public async Task<IActionResult> Index(Guid? hotelId)
+      => View(await BuildIndexModelAsync(hotelId, null));
+
+    private async Task<BlockIndexViewModel> BuildIndexModelAsync(Guid? hotelId, string? error)
     {
-        var model = new BlockIndexViewModel { HotelId = hotelId };
+        var model = new BlockIndexViewModel { HotelId = hotelId, Error = error };
 
         var result = await _blockService.GetAllAsync();
         if (!result.Success)
         {
-            model.Error = result.Message;
-            return View(model);
+            model.Error ??= result.Message;
+            return model;
         }
 
         var hotels = await GetHotelsAsync();
@@ -40,9 +43,8 @@ public class BlockController : Controller
             blocks = blocks.Where(b => b.HotelId == hotelId.Value).ToList();
 
         model.Items = blocks.OrderByDescending(b => b.CreatedAt).ToList();
-        return View(model);
+        return model;
     }
-
     public async Task<IActionResult> Create(Guid? returnHotelId)
     {
         var model = new BlockFormViewModel
@@ -109,10 +111,7 @@ public class BlockController : Controller
     {
         var result = await _blockService.RemoveAsync(new RemoveDto { Id = id });
         if (!result.Success)
-        {
-            var model = new BlockIndexViewModel { HotelId = hotelId, Error = result.Message };
-            return View(nameof(Index), model);
-        }
+            return View(nameof(Index), await BuildIndexModelAsync(hotelId, result.Message));
 
         return RedirectToAction(nameof(Index), new { hotelId });
     }

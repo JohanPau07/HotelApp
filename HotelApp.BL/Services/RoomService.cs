@@ -61,7 +61,7 @@ public class RoomService : BaseService<Room, SaveRoomDto, UpdateRoomDto>, IRoomS
         });
     }
 
-    // RN: no puede haber dos habitaciones activas con el mismo número en el mismo piso
+    // no puede haber dos habitaciones activas con el mismo número en el mismo piso
     private async Task<OperationResult?> ValidateDuplicateAsync(RoomBase dto, Guid? excludeId)
     {
         if (!dto.IsActive) return null;
