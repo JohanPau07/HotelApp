@@ -6,7 +6,6 @@ using HotelApp.DAL.Models;
 using HotelApp.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using static HotelApp.Web.Models.ReservationFormViewModel;
 
 namespace HotelApp.Web.Controllers;
 
@@ -120,49 +119,23 @@ public class ReservationController : Controller
         var model = new ReservationFormViewModel { Rooms = await GetRoomOptionsAsync() };
         return View(model);
     }
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ReservationFormViewModel model)
     {
-        
         ModelState.Clear();
 
-        var roomResult = await _roomService.GetByIdAsync(model.RoomId);
-        if (!roomResult.Success || roomResult.Data is not Room room)
-            return await ShowFormAsync(model, "Selecciona una habitación.");
-
-        // Huésped titular: si el documento ya existe se reutiliza, si no se crea
-        var documentId = (model.DocumentId ?? "").Trim();
-        var guests = (await _guestService.GetAllAsync()).Data as List<Guest> ?? new List<Guest>();
-        var guest = guests.FirstOrDefault(g => g.DocumentId == documentId);
-
-        if (guest is null)
+        var result = await _reservationService.BookAsync(new BookReservationDto
         {
-            var guestResult = await _guestService.SaveAsync(new SaveGuestDto
-            {
-                FirstName = model.FirstName ?? "",
-                LastName = model.LastName ?? "",
-                DocumentId = documentId,
-                Email = model.Email,
-                Phone = model.Phone
-            });
-
-            if (!guestResult.Success || guestResult.Data is not Guest newGuest)
-                return await ShowFormAsync(model, guestResult.Message);
-
-            guest = newGuest;
-        }
-
-        var nights = Math.Max(0, model.CheckOut.DayNumber - model.CheckIn.DayNumber);
-
-        var result = await _reservationService.SaveAsync(new SaveReservationDto
-        {
-            RoomId = room.Id,
-            GuestId = guest.Id,
+            RoomId = model.RoomId,
             CheckIn = model.CheckIn,
             CheckOut = model.CheckOut,
             GuestCount = model.GuestCount,
-            TotalPrice = nights * room.Rate,
-            Status = 1 // Confirmada
+            FirstName = model.FirstName,
+            LastName = model.LastName,
+            DocumentId = model.DocumentId,
+            Email = model.Email,
+            Phone = model.Phone
         });
 
         if (!result.Success)
@@ -170,6 +143,7 @@ public class ReservationController : Controller
 
         return RedirectToAction(nameof(Index), new { filter = "nuevas" });
     }
+
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Cancel(Guid id, string filter = "todas", Guid? hotelId = null)

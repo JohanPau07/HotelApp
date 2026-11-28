@@ -11,31 +11,49 @@ namespace HotelApp.BL.Services;
 
 public class ReservationService : BaseService<Reservation, SaveReservationDto, UpdateReservationDto>, IReservationService
 {
+    private const byte Confirmed = 1;
     private const byte Completed = 3;
     private const byte Cancelled = 4;
 
     private readonly IReservationRepository _reservationRepository;
     private readonly IRoomRepository _roomRepository;
+    private readonly IGuestService _guestService;
 
-    public ReservationService(IReservationRepository repository, IRoomRepository roomRepository) : base(repository)
+    public ReservationService(IReservationRepository repository, IRoomRepository roomRepository,
+        IGuestService guestService) : base(repository)
     {
         _reservationRepository = repository;
         _roomRepository = roomRepository;
+        _guestService = guestService;
+    }
+
+    // Caso de uso del formulario: valida la estadía ANTES de crear al huésped
+    public async Task<OperationResult> BookAsync(BookReservationDto dto)
+    {
+        var stay = new SaveReservationDto
+        {
+            RoomId = dto.RoomId,
+            CheckIn = dto.CheckIn,
+            CheckOut = dto.CheckOut,
+            GuestCount = dto.GuestCount,
+            Status = Confirmed
+        };
+
+        var error = ValidateStay(stay) ?? await ValidateNewBookingAsync(stay);
+        if (error != null) return error;
+
+        var guestResult = await FindOrCreateGuestAsync(dto);
+        if (!guestResult.Success || guestResult.Data is not Guest guest)
+            return guestResult.Success ? OperationResult.Fail("No se pudo obtener el huésped.") : guestResult;
+
+        stay.GuestId = guest.Id;
+        return await SaveAsync(stay);
     }
 
     public override async Task<OperationResult> SaveAsync(SaveReservationDto dto)
     {
-        var error = Validate(dto);
+        var error = Validate(dto) ?? await ValidateNewBookingAsync(dto);
         if (error != null) return error;
-
-        if (dto.CheckIn < DateOnly.FromDateTime(DateTime.Today))
-            return OperationResult.Fail("No se pueden hacer reservas en fechas pasadas. Elige la fecha de hoy o una fecha futura.");
-
-        var capacityError = await ValidateCapacityAsync(dto);
-        if (capacityError != null) return capacityError;
-
-        var availabilityError = await ValidateAvailabilityAsync(dto, null);
-        if (availabilityError != null) return availabilityError;
 
         return await _reservationRepository.AddAsync(new ReservationAdd
         {
@@ -65,7 +83,6 @@ public class ReservationService : BaseService<Reservation, SaveReservationDto, U
         var capacityError = await ValidateCapacityAsync(dto);
         if (capacityError != null) return capacityError;
 
-        
         var isCancelling = dto.Status == Cancelled;
         if (!isCancelling)
         {
@@ -88,6 +105,39 @@ public class ReservationService : BaseService<Reservation, SaveReservationDto, U
             TotalPrice = totalPrice,
             Status = dto.Status
         });
+    }
+
+    // Si el documento ya existe se reutiliza el huésped; si no, se crea
+    private async Task<OperationResult> FindOrCreateGuestAsync(BookReservationDto dto)
+    {
+        var documentId = dto.DocumentId.Trim();
+        var all = await _guestService.GetAllAsync();
+        var guests = all.Data as List<Guest> ?? new List<Guest>();
+
+        var existing = guests.FirstOrDefault(g => g.DocumentId == documentId);
+        if (existing is not null)
+            return OperationResult.Ok("Huésped existente", existing);
+
+        return await _guestService.SaveAsync(new Dtos.Guest.SaveGuestDto
+        {
+            FirstName = dto.FirstName,
+            LastName = dto.LastName,
+            DocumentId = documentId,
+            Email = dto.Email,
+            Phone = dto.Phone
+        });
+    }
+
+    // Reglas de una reserva nueva: fecha no pasada, capacidad y disponibilidad
+    private async Task<OperationResult?> ValidateNewBookingAsync(ReservationBase dto)
+    {
+        if (dto.CheckIn < DateOnly.FromDateTime(DateTime.Today))
+            return OperationResult.Fail("No se pueden hacer reservas en fechas pasadas. Elige la fecha de hoy o una fecha futura.");
+
+        var capacityError = await ValidateCapacityAsync(dto);
+        if (capacityError != null) return capacityError;
+
+        return await ValidateAvailabilityAsync(dto, null);
     }
 
     private async Task<OperationResult?> ValidateCapacityAsync(ReservationBase dto)
@@ -126,10 +176,16 @@ public class ReservationService : BaseService<Reservation, SaveReservationDto, U
 
     private static OperationResult? Validate(ReservationBase dto)
     {
-        if (dto.RoomId == Guid.Empty)
-            return OperationResult.Fail("La habitación es obligatoria.");
         if (dto.GuestId == Guid.Empty)
             return OperationResult.Fail("El huésped titular es obligatorio.");
+        return ValidateStay(dto);
+    }
+
+    // Datos de la estadía (sin el huésped)
+    private static OperationResult? ValidateStay(ReservationBase dto)
+    {
+        if (dto.RoomId == Guid.Empty)
+            return OperationResult.Fail("La habitación es obligatoria.");
         if (dto.CheckOut <= dto.CheckIn)
             return OperationResult.Fail("La fecha de salida debe ser posterior a la de entrada.");
         if (dto.GuestCount <= 0)
