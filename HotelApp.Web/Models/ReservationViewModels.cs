@@ -50,6 +50,7 @@ public class ReservationFormViewModel
 
     public List<RoomOptionViewModel> Rooms { get; set; } = new();
     public string? Error { get; set; }
+    public string? ReturnUrl { get; set; }
 }
 public class ReservationEditViewModel
     {
@@ -65,4 +66,5 @@ public class ReservationEditViewModel
         public List<RoomOptionViewModel> Rooms { get; set; } = new();
         public string? Error { get; set; }
         public Guid? ReturnHotelId { get; set; }
+        public string? ReturnUrl { get; set; }
 }

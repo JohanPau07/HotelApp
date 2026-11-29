@@ -12,14 +12,16 @@ namespace HotelApp.Web.Controllers
         private readonly IHotelService _hotelService;
         private readonly IFloorService _floorService;
         private readonly IRoomService _roomService;
+        private readonly IRoomTypeService _roomTypeService;
 
         public HomeController(ILogger<HomeController> logger, IHotelService hotelService,
-            IFloorService floorService, IRoomService roomService)
+            IFloorService floorService, IRoomService roomService, IRoomTypeService roomTypeService)
         {
             _logger = logger;
             _hotelService = hotelService;
             _floorService = floorService;
             _roomService = roomService;
+            _roomTypeService = roomTypeService;
         }
 
         public async Task<IActionResult> Index()
@@ -47,6 +49,42 @@ namespace HotelApp.Web.Controllers
                 .Where(r => r.IsActive && r.Status != 4 && r.Status != 5 && floorHotel.ContainsKey(r.FloorId))
                 .GroupBy(r => floorHotel[r.FloorId])
                 .ToDictionary(g => g.Key, g => g.Count());
+
+            return View(model);
+        }
+
+        public async Task<IActionResult> Habitaciones(Guid id)
+        {
+            var hotelResult = await _hotelService.GetByIdAsync(id);
+            if (!hotelResult.Success || hotelResult.Data is not Hotel hotel || !hotel.IsActive)
+                return RedirectToAction(nameof(Index));
+
+            var floors = ((await _floorService.GetAllAsync()).Data as List<Floor> ?? new List<Floor>())
+                .Where(f => f.HotelId == id)
+                .ToDictionary(f => f.Id, f => f.Number);
+            var types = ((await _roomTypeService.GetAllAsync()).Data as List<RoomType> ?? new List<RoomType>())
+                .ToDictionary(t => t.Id, t => t.Name);
+            var rooms = (await _roomService.GetAllAsync()).Data as List<Room> ?? new List<Room>();
+
+            var model = new HotelRoomsViewModel
+            {
+                Hotel = hotel,
+                Rooms = rooms
+                    .Where(r => r.IsActive && r.Status != 4 && r.Status != 5 && floors.ContainsKey(r.FloorId))
+                    .OrderBy(r => floors[r.FloorId])
+                    .ThenBy(r => r.Number)
+                    .Select(r => new PublicRoomViewModel
+                    {
+                        Id = r.Id,
+                        Number = r.Number,
+                        Floor = floors[r.FloorId],
+                        TypeName = types.GetValueOrDefault(r.RoomTypeId, "-"),
+                        Capacity = r.Capacity,
+                        Rate = r.Rate,
+                        Description = r.Description
+                    })
+                    .ToList()
+            };
 
             return View(model);
         }

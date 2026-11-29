@@ -112,11 +112,17 @@ public class ReservationController : Controller
 
         return model;
     }
-  
-    
-    public async Task<IActionResult> Create()
+
+
+    public async Task<IActionResult> Create(Guid? roomId, string? returnUrl)
     {
-        var model = new ReservationFormViewModel { Rooms = await GetRoomOptionsAsync() };
+        var model = new ReservationFormViewModel
+        {
+            Rooms = await GetRoomOptionsAsync(),
+            ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null
+        };
+        if (roomId.HasValue)
+            model.RoomId = roomId.Value;
         return View(model);
     }
 

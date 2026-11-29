@@ -6,7 +6,8 @@
 <section class="hero text-center text-white rounded-3 mb-5">
     <h1 class="display-5 fw-bold">Encuentra tu próxima estadía</h1>
     <p class="lead mb-4">Conoce nuestros hoteles y reserva tu habitación.</p>
-    <a class="btn btn-light btn-lg" asp-controller="Reservation" asp-action="Create">Reservar ahora</a>
+    <a class="btn btn-light btn-lg" asp-controller="Reservation" asp-action="Create"
+       asp-route-returnUrl="@Url.Action("Index", "Home")">Reservar ahora</a>
 </section>
 
 @if (!string.IsNullOrEmpty(Model.Error))
@@ -24,9 +25,11 @@
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-4">
     @foreach (var hotel in Model.Hotels)
     {
+        var count = Model.RoomCounts.GetValueOrDefault(hotel.Id);
+
         <div class="col">
             <div class="card h-100 module-card">
-                <div class="card-body">
+                <div class="card-body d-flex flex-column">
                     <div class="stars">@(new string('★', hotel.Stars))</div>
                     <h3 class="h5 card-title mt-1">@hotel.Name</h3>
                     <p class="text-muted small mb-2">@hotel.Address</p>
@@ -38,9 +41,10 @@
                     {
                         <p class="small text-muted mb-2"><strong>Servicios:</strong> @hotel.Services</p>
                     }
-                    <p class="fw-semibold text-primary mb-0">
-                        @Model.RoomCounts.GetValueOrDefault(hotel.Id) habitaciones
+                    <p class="fw-semibold text-primary mt-auto mb-3">
+                        @count @(count == 1 ? "habitación" : "habitaciones")
                     </p>
+                    <a class="btn btn-outline-primary" asp-action="Habitaciones" asp-route-id="@hotel.Id">Ver habitaciones</a>
                 </div>
             </div>
         </div>
