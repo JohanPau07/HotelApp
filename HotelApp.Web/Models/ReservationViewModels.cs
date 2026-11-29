@@ -1,4 +1,7 @@
-﻿namespace HotelApp.Web.Models;
+﻿
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace HotelApp.Web.Models;
 
 public class ReservationRowViewModel
 {
@@ -11,6 +14,7 @@ public class ReservationRowViewModel
     public int GuestCount { get; set; }
     public decimal TotalPrice { get; set; }
     public string Status { get; set; } = "";
+    public byte StatusCode { get; set; }
 }
 
 public class ReservationIndexViewModel
@@ -18,6 +22,8 @@ public class ReservationIndexViewModel
     public string Filter { get; set; } = "todas";
     public string? Error { get; set; }
     public List<ReservationRowViewModel> Items { get; set; } = new();
+    public Guid? HotelId { get; set; }
+    public List<SelectListItem> Hotels { get; set; } = new();
 }
 
 public class RoomOptionViewModel
@@ -44,4 +50,19 @@ public class ReservationFormViewModel
 
     public List<RoomOptionViewModel> Rooms { get; set; } = new();
     public string? Error { get; set; }
+}
+public class ReservationEditViewModel
+    {
+        public Guid Id { get; set; }
+        public Guid RoomId { get; set; }
+        public DateOnly CheckIn { get; set; }
+        public DateOnly CheckOut { get; set; }
+        public int GuestCount { get; set; } = 1;
+
+        public string GuestName { get; set; } = "";
+        public string Filter { get; set; } = "todas";
+
+        public List<RoomOptionViewModel> Rooms { get; set; } = new();
+        public string? Error { get; set; }
+        public Guid? ReturnHotelId { get; set; }
 }
