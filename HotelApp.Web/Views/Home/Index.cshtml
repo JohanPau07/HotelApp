@@ -1,8 +1,48 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero text-center text-white rounded-3 mb-5">
+    <h1 class="display-5 fw-bold">Encuentra tu próxima estadía</h1>
+    <p class="lead mb-4">Conoce nuestros hoteles y reserva tu habitación.</p>
+    <a class="btn btn-light btn-lg" asp-controller="Reservation" asp-action="Create">Reservar ahora</a>
+</section>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}
+
+<h2 class="h3 mb-3">Nuestros hoteles</h2>
+
+@if (!Model.Hotels.Any())
+{
+    <p class="text-muted">Por ahora no hay hoteles disponibles.</p>
+}
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-4">
+    @foreach (var hotel in Model.Hotels)
+    {
+        <div class="col">
+            <div class="card h-100 module-card">
+                <div class="card-body">
+                    <div class="stars">@(new string('★', hotel.Stars))</div>
+                    <h3 class="h5 card-title mt-1">@hotel.Name</h3>
+                    <p class="text-muted small mb-2">@hotel.Address</p>
+                    @if (!string.IsNullOrWhiteSpace(hotel.Description))
+                    {
+                        <p class="card-text">@hotel.Description</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(hotel.Services))
+                    {
+                        <p class="small text-muted mb-2"><strong>Servicios:</strong> @hotel.Services</p>
+                    }
+                    <p class="fw-semibold text-primary mb-0">
+                        @Model.RoomCounts.GetValueOrDefault(hotel.Id) habitaciones
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
 </div>
