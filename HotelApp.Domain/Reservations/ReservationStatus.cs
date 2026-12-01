@@ -19,5 +19,9 @@ public static class ReservationStatus
         return status == Completed || status == Cancelled;
     }
 
-   
+    // Reserva vigente: confirmada o en curso
+    public static bool IsOngoing(byte status)
+    {
+        return status == Confirmed || status == InProgress;
+    }
 }

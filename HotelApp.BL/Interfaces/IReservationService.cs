@@ -12,5 +12,7 @@ public interface IReservationService : IBaseService<SaveReservationDto, UpdateRe
 
     // RN-020: una reserva completada o cancelada ya no se puede modificar
     bool IsEditable(byte status);
-   
+
+    // Reserva vigente cuya salida es en los próximos días
+    bool IsEndingSoon(byte status, DateOnly checkOut, DateOnly today);
 }

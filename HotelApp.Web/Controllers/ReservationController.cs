@@ -77,7 +77,7 @@ public class ReservationController : Controller
         reservations = filter switch
         {
             "proximas" => reservations
-                .Where(r => (r.Status == 1 || r.Status == 2) && r.CheckOut >= today && r.CheckOut <= today.AddDays(3))
+                 .Where(r => _reservationService.IsEndingSoon(r.Status, r.CheckOut, today))
                 .OrderBy(r => r.CheckOut).ToList(),
             "nuevas" => reservations
                 .Where(r => r.CreatedAt >= DateTime.Now.AddDays(-7))
@@ -199,21 +199,17 @@ public class ReservationController : Controller
         if (!current.Success || current.Data is not Reservation reservation)
             return RedirectToAction(nameof(Index), new { filter = model.Filter, hotelId = model.ReturnHotelId });
 
-        var roomResult = await _roomService.GetByIdAsync(model.RoomId);
-        if (!roomResult.Success || roomResult.Data is not Room room)
-            return await ShowEditFormAsync(model, "Selecciona una habitación.");
-
-        var nights = Math.Max(0, model.CheckOut.DayNumber - model.CheckIn.DayNumber);
+       
 
         var result = await _reservationService.UpdateAsync(new UpdateReservationDto
         {
             Id = reservation.Id,
-            RoomId = room.Id,
+            RoomId = model.RoomId,
             GuestId = reservation.GuestId,
             CheckIn = model.CheckIn,
             CheckOut = model.CheckOut,
             GuestCount = model.GuestCount,
-            TotalPrice = nights * room.Rate,
+            TotalPrice = reservation.TotalPrice,
             Status = reservation.Status
         });
 

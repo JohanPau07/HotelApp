@@ -15,6 +15,7 @@ public class ReservationService : BaseService<Reservation, SaveReservationDto, U
     private readonly IReservationRepository _reservationRepository;
     private readonly IGuestService _guestService;
     private readonly ReservationPolicy _policy;
+    private const int EndingSoonDays = 3;
 
     // Las reglas de negocio viven en HotelApp.Domain (ReservationPolicy). Este servicio solo
     // coordina: pide la decisión a la política y, si es válida, guarda con el repositorio.
@@ -141,9 +142,17 @@ public class ReservationService : BaseService<Reservation, SaveReservationDto, U
         return !ReservationStatus.IsFinal(status);
     }
 
-    
+    public bool IsEndingSoon(byte status, DateOnly checkOut, DateOnly today)
+    {
+        var isOngoing = ReservationStatus.IsOngoing(status);
+        return isOngoing && checkOut >= today && checkOut <= today.AddDays(EndingSoonDays);
+    }
 
     // Traduce el DTO de la capa BL al modelo puro del dominio
     private static ReservationRequest ToRequest(ReservationBase dto)
-        => new(dto.RoomId, dto.GuestId, dto.CheckIn, dto.CheckOut, dto.GuestCount, dto.Status);
+    {
+        return new ReservationRequest(dto.RoomId, dto.GuestId, dto.CheckIn, dto.CheckOut, dto.GuestCount, dto.Status);
+    }
+
+
 }
