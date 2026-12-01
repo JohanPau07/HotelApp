@@ -12,6 +12,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\HotelApp.DAL\HotelApp.DAL.csproj" />
+		<ProjectReference Include="..\HotelApp.Domain\HotelApp.Domain.csproj" />
 	</ItemGroup>
 
 </Project>

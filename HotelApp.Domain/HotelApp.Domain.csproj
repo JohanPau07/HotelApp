@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Núcleo del negocio: NO tiene paquetes NuGet ni referencias a otros proyectos.
+       Si aquí apareciera Entity Framework o SQL Server, el refactor habría fallado. -->
+	
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+</Project>
