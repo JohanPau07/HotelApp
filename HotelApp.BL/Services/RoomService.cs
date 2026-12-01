@@ -6,6 +6,7 @@ using HotelApp.DAL.Models;
 using HotelApp.DAL.Models.Base;
 using HotelApp.DAL.Models.Objects.Room;
 using HotelApp.DAL.Models.Result;
+using HotelApp.Domain.Rooms;
 
 namespace HotelApp.BL.Services;
 
@@ -60,6 +61,19 @@ public class RoomService : BaseService<Room, SaveRoomDto, UpdateRoomDto>, IRoomS
             Description = dto.Description?.Trim()
         });
     }
+    public async Task<List<Room>> GetBookableRoomsAsync()
+    {
+        var result = await GetAllAsync();
+        if (!result.Success)
+        {
+            return new List<Room>();
+        }
+
+        var rooms = result.Data as List<Room> ?? new List<Room>();
+        return rooms
+            .Where(r => r.IsActive && RoomStatus.IsBookable(r.Status))
+            .ToList();
+    }
 
     // no puede haber dos habitaciones activas con el mismo número en el mismo piso
     private async Task<OperationResult?> ValidateDuplicateAsync(RoomBase dto, Guid? excludeId)
@@ -86,7 +100,7 @@ public class RoomService : BaseService<Room, SaveRoomDto, UpdateRoomDto>, IRoomS
             return OperationResult.Fail("La capacidad debe ser mayor que cero.");
         if (dto.Rate <= 0)
             return OperationResult.Fail("La tarifa debe ser mayor que cero.");
-        if (dto.Status > 5)
+        if (!RoomStatus.IsValid(dto.Status))
             return OperationResult.Fail("El estado de la habitación no es válido.");
         if (dto.Description is { Length: > 500 })
             return OperationResult.Fail("La descripción de la habitación no puede superar los 500 caracteres.");

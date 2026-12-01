@@ -31,7 +31,10 @@ public class ReservationController : Controller
     }
 
     public async Task<IActionResult> Index(string filter = "todas", Guid? hotelId = null)
-    => View(await BuildIndexModelAsync(filter, null, hotelId));
+    {
+        var model = await BuildIndexModelAsync(filter, null, hotelId);
+        return View(model);
+    }
 
     private async Task<ReservationIndexViewModel> BuildIndexModelAsync(string filter, string? error, Guid? hotelId = null)
     {
@@ -238,10 +241,10 @@ public class ReservationController : Controller
             .ToDictionary(h => h.Id, h => h.Name);
         var floors = ((await _floorService.GetAllAsync()).Data as List<Floor> ?? new List<Floor>())
             .ToDictionary(f => f.Id, f => f);
-        var rooms = (await _roomService.GetAllAsync()).Data as List<Room> ?? new List<Room>();
+        var rooms = await _roomService.GetBookableRoomsAsync();
 
         return rooms
-            .Where(r => r.IsActive && r.Status != 4 && r.Status != 5 && floors.ContainsKey(r.FloorId))
+            .Where(r => floors.ContainsKey(r.FloorId))
             .Select(r =>
             {
                 var floor = floors[r.FloorId];

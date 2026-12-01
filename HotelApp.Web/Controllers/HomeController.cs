@@ -42,11 +42,11 @@ namespace HotelApp.Web.Controllers
 
             var floorHotel = ((await _floorService.GetAllAsync()).Data as List<Floor> ?? new List<Floor>())
                 .ToDictionary(f => f.Id, f => f.HotelId);
-            var rooms = (await _roomService.GetAllAsync()).Data as List<Room> ?? new List<Room>();
+            var rooms = await _roomService.GetBookableRoomsAsync();
 
-            // Habitaciones activas y que no estén en mantenimiento ni fuera de servicio, por hotel
+            // Habitaciones reservables por hotel
             model.RoomCounts = rooms
-                .Where(r => r.IsActive && r.Status != 4 && r.Status != 5 && floorHotel.ContainsKey(r.FloorId))
+                .Where(r => floorHotel.ContainsKey(r.FloorId))
                 .GroupBy(r => floorHotel[r.FloorId])
                 .ToDictionary(g => g.Key, g => g.Count());
 
@@ -64,13 +64,13 @@ namespace HotelApp.Web.Controllers
                 .ToDictionary(f => f.Id, f => f.Number);
             var types = ((await _roomTypeService.GetAllAsync()).Data as List<RoomType> ?? new List<RoomType>())
                 .ToDictionary(t => t.Id, t => t.Name);
-            var rooms = (await _roomService.GetAllAsync()).Data as List<Room> ?? new List<Room>();
+            var rooms = await _roomService.GetBookableRoomsAsync();
 
             var model = new HotelRoomsViewModel
             {
                 Hotel = hotel,
                 Rooms = rooms
-                    .Where(r => r.IsActive && r.Status != 4 && r.Status != 5 && floors.ContainsKey(r.FloorId))
+                    .Where(r => floors.ContainsKey(r.FloorId))
                     .OrderBy(r => floors[r.FloorId])
                     .ThenBy(r => r.Number)
                     .Select(r => new PublicRoomViewModel
