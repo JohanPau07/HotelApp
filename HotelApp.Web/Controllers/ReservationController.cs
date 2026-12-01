@@ -11,15 +11,6 @@ namespace HotelApp.Web.Controllers;
 
 public class ReservationController : Controller
 {
-    private static readonly Dictionary<byte, string> StatusNames = new()
-    {
-        [0] = "Pendiente",
-        [1] = "Confirmada",
-        [2] = "En curso",
-        [3] = "Completada",
-        [4] = "Cancelada"
-    };
-
     private readonly IReservationService _reservationService;
     private readonly IGuestService _guestService;
     private readonly IRoomService _roomService;
@@ -105,7 +96,7 @@ public class ReservationController : Controller
                 CheckOut = r.CheckOut,
                 GuestCount = r.GuestCount,
                 TotalPrice = r.TotalPrice,
-                Status = StatusNames.GetValueOrDefault(r.Status, "-"),
+                Status = _reservationService.GetStatusName(r.Status),
                 StatusCode = r.Status
             };
         }).ToList();
@@ -150,31 +141,16 @@ public class ReservationController : Controller
         return RedirectToAction(nameof(Index), new { filter = "nuevas" });
     }
 
-
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Cancel(Guid id, string filter = "todas", Guid? hotelId = null)
     {
-        var current = await _reservationService.GetByIdAsync(id);
-        if (!current.Success || current.Data is not Reservation reservation)
-            return RedirectToAction(nameof(Index), new { filter, hotelId });
-
-        var result = await _reservationService.UpdateAsync(new UpdateReservationDto
-        {
-            Id = reservation.Id,
-            RoomId = reservation.RoomId,
-            GuestId = reservation.GuestId,
-            CheckIn = reservation.CheckIn,
-            CheckOut = reservation.CheckOut,
-            GuestCount = reservation.GuestCount,
-            TotalPrice = reservation.TotalPrice,
-            Status = 4 // Cancelada
-        });
-
+        var result = await _reservationService.CancelAsync(id);
         if (!result.Success)
             return View(nameof(Index), await BuildIndexModelAsync(filter, result.Message, hotelId));
 
         return RedirectToAction(nameof(Index), new { filter, hotelId });
     }
+
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id, string filter = "todas", Guid? hotelId = null)
@@ -189,7 +165,7 @@ public class ReservationController : Controller
     public async Task<IActionResult> Edit(Guid id, string filter = "todas", Guid? hotelId = null)
     {
         var result = await _reservationService.GetByIdAsync(id);
-        if (!result.Success || result.Data is not Reservation reservation || reservation.Status is 3 or 4)
+        if (!result.Success || result.Data is not Reservation reservation || !_reservationService.IsEditable(reservation.Status))
             return RedirectToAction(nameof(Index), new { filter, hotelId });
 
         var guest = (await _guestService.GetByIdAsync(reservation.GuestId)).Data as Guest;

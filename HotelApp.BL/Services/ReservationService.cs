@@ -117,6 +117,34 @@ public class ReservationService : BaseService<Reservation, SaveReservationDto, U
             Phone = dto.Phone
         });
     }
+    public async Task<OperationResult> CancelAsync(Guid id)
+    {
+        var current = await _reservationRepository.GetByIdAsync(id);
+        if (!current.Success || current.Data is not Reservation reservation)
+            return OperationResult.Fail("La reserva no existe.");
+
+        return await UpdateAsync(new UpdateReservationDto
+        {
+            Id = reservation.Id,
+            RoomId = reservation.RoomId,
+            GuestId = reservation.GuestId,
+            CheckIn = reservation.CheckIn,
+            CheckOut = reservation.CheckOut,
+            GuestCount = reservation.GuestCount,
+            TotalPrice = reservation.TotalPrice,
+            Status = ReservationStatus.Cancelled
+        });
+    }
+
+    public bool IsEditable(byte status)
+    {
+        return !ReservationStatus.IsFinal(status);
+    }
+
+    public string GetStatusName(byte status)
+    {
+        return ReservationStatus.NameOf(status);
+    }
 
     // Traduce el DTO de la capa BL al modelo puro del dominio
     private static ReservationRequest ToRequest(ReservationBase dto)

@@ -43,7 +43,7 @@ public sealed class ReservationPolicy
         var error = ReservationRules.ValidateRequest(request);
         if (error != null) return PolicyOutcome.Fail(error);
 
-        // RN-020
+        
         if (current is not null && ReservationStatus.IsFinal(current.Status))
             return PolicyOutcome.Fail("Una reserva completada o cancelada no puede modificarse.");
 
