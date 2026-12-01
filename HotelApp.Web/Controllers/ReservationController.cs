@@ -16,16 +16,20 @@ public class ReservationController : Controller
     private readonly IRoomService _roomService;
     private readonly IFloorService _floorService;
     private readonly IHotelService _hotelService;
+    private readonly IStatusService _statusService;
 
     public ReservationController(IReservationService reservationService, IGuestService guestService,
-        IRoomService roomService, IFloorService floorService, IHotelService hotelService)
+    IRoomService roomService, IFloorService floorService, IHotelService hotelService,
+    IStatusService statusService)
     {
         _reservationService = reservationService;
         _guestService = guestService;
         _roomService = roomService;
         _floorService = floorService;
         _hotelService = hotelService;
+        _statusService = statusService;
     }
+
     public async Task<IActionResult> Index(string filter = "todas", Guid? hotelId = null)
     => View(await BuildIndexModelAsync(filter, null, hotelId));
 
@@ -48,6 +52,7 @@ public class ReservationController : Controller
             .ToDictionary(f => f.Id, f => f.HotelId);
         var rooms = ((await _roomService.GetAllAsync()).Data as List<Room> ?? new List<Room>())
             .ToDictionary(r => r.Id, r => r);
+        var statusNames = await _statusService.GetReservationStatusNamesAsync();
 
         model.Hotels = hotelList
             .OrderBy(h => h.Name)
@@ -96,7 +101,7 @@ public class ReservationController : Controller
                 CheckOut = r.CheckOut,
                 GuestCount = r.GuestCount,
                 TotalPrice = r.TotalPrice,
-                Status = _reservationService.GetStatusName(r.Status),
+                Status = statusNames.GetValueOrDefault(r.Status, "-"),
                 StatusCode = r.Status
             };
         }).ToList();

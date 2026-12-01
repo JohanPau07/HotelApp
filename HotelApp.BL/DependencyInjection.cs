@@ -14,7 +14,8 @@ namespace HotelApp.BL
                 .AddRoomDependency()
                 .AddGuestDependency()
                 .AddNotificationDependency()
-                .AddReservationDependency();
+                .AddReservationDependency()
+                .AddStatusDependency();
             return services;
         }
     }

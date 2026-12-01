@@ -141,10 +141,7 @@ public class ReservationService : BaseService<Reservation, SaveReservationDto, U
         return !ReservationStatus.IsFinal(status);
     }
 
-    public string GetStatusName(byte status)
-    {
-        return ReservationStatus.NameOf(status);
-    }
+    
 
     // Traduce el DTO de la capa BL al modelo puro del dominio
     private static ReservationRequest ToRequest(ReservationBase dto)

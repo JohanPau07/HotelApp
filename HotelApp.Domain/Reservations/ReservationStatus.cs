@@ -19,23 +19,5 @@ public static class ReservationStatus
         return status == Completed || status == Cancelled;
     }
 
-    // Nombre que ve el usuario. Si se agrega un estado nuevo, solo se cambia aquí.
-    public static string NameOf(byte status)
-    {
-        switch (status)
-        {
-            case Pending:
-                return "Pendiente";
-            case Confirmed:
-                return "Confirmada";
-            case InProgress:
-                return "En curso";
-            case Completed:
-                return "Completada";
-            case Cancelled:
-                return "Cancelada";
-            default:
-                return "-";
-        }
-    }
+   
 }

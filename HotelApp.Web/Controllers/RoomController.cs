@@ -10,28 +10,22 @@ namespace HotelApp.Web.Controllers;
 
 public class RoomController : Controller
 {
-    private static readonly Dictionary<byte, string> StatusNames = new()
-    {
-        [0] = "Disponible",
-        [1] = "Reservada",
-        [2] = "Ocupada",
-        [3] = "Limpieza",
-        [4] = "Mantenimiento",
-        [5] = "Fuera de servicio"
-    };
+ 
 
     private readonly IRoomService _roomService;
     private readonly IFloorService _floorService;
     private readonly IRoomTypeService _roomTypeService;
     private readonly IHotelService _hotelService;
+    private readonly IStatusService _statusService;
 
     public RoomController(IRoomService roomService, IFloorService floorService,
-        IRoomTypeService roomTypeService, IHotelService hotelService)
+    IRoomTypeService roomTypeService, IHotelService hotelService, IStatusService statusService)
     {
         _roomService = roomService;
         _floorService = floorService;
         _roomTypeService = roomTypeService;
         _hotelService = hotelService;
+        _statusService = statusService;
     }
 
     public async Task<IActionResult> Index(Guid? floorId)
@@ -50,7 +44,7 @@ public class RoomController : Controller
 
         model.FloorLabels = await GetFloorLabelsAsync();
         model.RoomTypeNames = (await GetRoomTypesAsync()).ToDictionary(t => t.Id, t => t.Name);
-        model.StatusNames = StatusNames;
+        model.StatusNames = await _statusService.GetRoomStatusNamesAsync();
         if (floorId.HasValue)
             model.FloorLabel = model.FloorLabels.GetValueOrDefault(floorId.Value);
 
@@ -191,7 +185,8 @@ public class RoomController : Controller
             })
             .ToList();
 
-        model.Statuses = StatusNames
+        var statusNames = await _statusService.GetRoomStatusNamesAsync();
+        model.Statuses = statusNames
             .Select(s => new SelectListItem(s.Value, s.Key.ToString()))
             .ToList();
     }

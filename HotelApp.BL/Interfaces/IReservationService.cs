@@ -12,7 +12,5 @@ public interface IReservationService : IBaseService<SaveReservationDto, UpdateRe
 
     // RN-020: una reserva completada o cancelada ya no se puede modificar
     bool IsEditable(byte status);
-
-    // Nombre legible del estado de una reserva
-    string GetStatusName(byte status);
+   
 }
