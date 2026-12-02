@@ -1,9 +1,9 @@
-﻿using HotelApp.DAL.Data;
+﻿using HotelApp.Infrastructure.Data;
 using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace HotelApp.DAL.Repositories;
+namespace HotelApp.Infrastructure.Repositories;
 
 public class StatusRepository : IStatusRepository
 {

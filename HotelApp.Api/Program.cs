@@ -1,10 +1,10 @@
 using HotelApp.BL;
-using HotelApp.DAL;
+using HotelApp.Infrastructure;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDAL(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddBL();
 
 builder.Services.AddControllers()

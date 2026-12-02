@@ -1,17 +1,17 @@
-﻿using HotelApp.DAL.Adapters;
-using HotelApp.DAL.Data;
-using HotelApp.DAL.Repositories;
+﻿using HotelApp.Infrastructure.Adapters;
+using HotelApp.Infrastructure.Data;
+using HotelApp.Infrastructure.Repositories;
 using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Ports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace HotelApp.DAL;
+namespace HotelApp.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddDAL(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<HotelDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("HotelDb")));

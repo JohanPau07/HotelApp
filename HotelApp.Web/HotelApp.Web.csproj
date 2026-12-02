@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\HotelApp.BL\HotelApp.BL.csproj" />
-    <ProjectReference Include="..\HotelApp.DAL\HotelApp.DAL.csproj" />
+    <ProjectReference Include="..\HotelApp.DAL\HotelApp.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

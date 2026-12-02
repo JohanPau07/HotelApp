@@ -1,9 +1,9 @@
-﻿using HotelApp.DAL.Data;
+﻿using HotelApp.Infrastructure.Data;
 using HotelApp.Domain.Ports;
 using HotelApp.Domain.Reservations;
 using Microsoft.EntityFrameworkCore;
 
-namespace HotelApp.DAL.Adapters;
+namespace HotelApp.Infrastructure.Adapters;
 
 // Adaptador de salida: implementa el puerto IReservationStore con Entity Framework
 public sealed class EfReservationStore : IReservationStore

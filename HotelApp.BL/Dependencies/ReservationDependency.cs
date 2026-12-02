@@ -12,7 +12,7 @@ public static class ReservationDependency
     {
 
         // Reglas de negocio (núcleo). Los puertos IRoomCatalog e IReservationStore
-        // los implementan los adaptadores de EF registrados en AddDAL.
+        // los implementan los adaptadores de EF registrados en AddInfrastructure.
 
         services.AddSingleton<IClock, SystemClock>();
         services.AddScoped<ReservationPolicy>();

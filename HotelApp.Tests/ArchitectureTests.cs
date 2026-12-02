@@ -26,7 +26,7 @@ public class ArchitectureTests
             .Select(a => a.Name ?? "")
             .ToList();
 
-        Assert.DoesNotContain("HotelApp.DAL", referenced);
+        Assert.DoesNotContain("HotelApp.Infrastructure", referenced);
         Assert.DoesNotContain("HotelApp.BL", referenced);
         Assert.DoesNotContain("HotelApp.Web", referenced);
     }

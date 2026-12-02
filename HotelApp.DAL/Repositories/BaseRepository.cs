@@ -1,10 +1,10 @@
-﻿using HotelApp.DAL.Data;
+﻿using HotelApp.Infrastructure.Data;
 using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Models.Result;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
 
-namespace HotelApp.DAL.Repositories;
+namespace HotelApp.Infrastructure.Repositories;
 
 public abstract class BaseRepository<TEntity> : IBaseRepository<TEntity> where TEntity : class
 {

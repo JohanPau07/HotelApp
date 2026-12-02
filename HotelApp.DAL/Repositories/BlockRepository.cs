@@ -1,11 +1,11 @@
-﻿using HotelApp.DAL.Data;
+﻿using HotelApp.Infrastructure.Data;
 using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Models;
 using HotelApp.Domain.Models.Objects.Block;
 using HotelApp.Domain.Models.Result;
 using Microsoft.EntityFrameworkCore;
 
-namespace HotelApp.DAL.Repositories;
+namespace HotelApp.Infrastructure.Repositories;
 
 public class BlockRepository : BaseRepository<Block>, IBlockRepository
 {

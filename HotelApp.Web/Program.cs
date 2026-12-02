@@ -1,10 +1,10 @@
 using HotelApp.BL;
-using HotelApp.DAL;
+using HotelApp.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddDAL(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddBL();
 
 var app = builder.Build();

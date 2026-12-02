@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using HotelApp.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace HotelApp.DAL.Data;
+namespace HotelApp.Infrastructure.Data;
 
 public partial class HotelDbContext : DbContext
 {

@@ -1,10 +1,10 @@
-﻿using HotelApp.DAL.Data;
+﻿using HotelApp.Infrastructure.Data;
 using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Models;
 using HotelApp.Domain.Models.Objects.Guest;
 using HotelApp.Domain.Models.Result;
 
-namespace HotelApp.DAL.Repositories;
+namespace HotelApp.Infrastructure.Repositories;
 
 public class GuestRepository : BaseRepository<Guest>, IGuestRepository
 {
