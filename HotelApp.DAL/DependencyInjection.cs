@@ -1,5 +1,7 @@
 ﻿using HotelApp.DAL.Adapters;
 using HotelApp.DAL.Data;
+using HotelApp.DAL.Repositories;
+using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Ports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -14,7 +16,18 @@ public static class DependencyInjection
         services.AddDbContext<HotelDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("HotelDb")));
 
-        // Adaptadores de los puertos del dominio (hexagonal)
+        // Repositorios (implementaciones de las interfaces del dominio)
+        services.AddScoped<IHotelRepository, HotelRepository>();
+        services.AddScoped<IBlockRepository, BlockRepository>();
+        services.AddScoped<IFloorRepository, FloorRepository>();
+        services.AddScoped<IRoomTypeRepository, RoomTypeRepository>();
+        services.AddScoped<IRoomRepository, RoomRepository>();
+        services.AddScoped<IGuestRepository, GuestRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IReservationRepository, ReservationRepository>();
+        services.AddScoped<IStatusRepository, StatusRepository>();
+
+        // Adaptadores de los puertos del dominio 
         services.AddScoped<IRoomCatalog, EfRoomCatalog>();
         services.AddScoped<IReservationStore, EfReservationStore>();
         return services;
