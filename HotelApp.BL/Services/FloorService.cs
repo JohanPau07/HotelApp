@@ -1,6 +1,7 @@
 ﻿using HotelApp.BL.Base;
 using HotelApp.BL.Dtos.Floor;
 using HotelApp.BL.Interfaces;
+using HotelApp.Domain.Floors;
 using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Models;
 using HotelApp.Domain.Models.Base;
@@ -22,8 +23,8 @@ public class FloorService : BaseService<Floor, SaveFloorDto, UpdateFloorDto>, IF
 
     public override async Task<OperationResult> SaveAsync(SaveFloorDto dto)
     {
-        var error = Validate(dto);
-        if (error != null) return error;
+        var error = FloorRules.Validate(dto);
+        if (error != null) return OperationResult.Fail(error);
 
         var blockError = await ValidateBlockAsync(dto);
         if (blockError != null) return blockError;
@@ -42,8 +43,8 @@ public class FloorService : BaseService<Floor, SaveFloorDto, UpdateFloorDto>, IF
 
     public override async Task<OperationResult> UpdateAsync(UpdateFloorDto dto)
     {
-        var error = Validate(dto);
-        if (error != null) return error;
+        var error = FloorRules.Validate(dto);
+        if (error != null) return OperationResult.Fail(error);
 
         var blockError = await ValidateBlockAsync(dto);
         if (blockError != null) return blockError;
@@ -70,8 +71,8 @@ public class FloorService : BaseService<Floor, SaveFloorDto, UpdateFloorDto>, IF
         if (!blockResult.Success || blockResult.Data is not Block block)
             return OperationResult.Fail("El bloque seleccionado no existe.");
 
-        if (block.HotelId != dto.HotelId)
-            return OperationResult.Fail("El bloque no pertenece al hotel seleccionado.");
+        var error = FloorRules.ValidateBlockBelongsToHotel(block.HotelId, dto.HotelId);
+        if (error != null) return OperationResult.Fail(error);
 
         return null;
     }
@@ -84,19 +85,6 @@ public class FloorService : BaseService<Floor, SaveFloorDto, UpdateFloorDto>, IF
         var exists = await _floorRepository.ExistsActiveAsync(dto.HotelId, dto.BlockId, dto.Number, excludeId);
         if (!exists) return null;
 
-        var place = dto.BlockId is null ? "en ese hotel (sin bloque)" : "en ese bloque";
-        return OperationResult.Fail(
-            $"Ya existe un piso {dto.Number} activo {place}. Usa otro número o desactiva el piso existente.");
-    }
-
-    private static OperationResult? Validate(FloorBase dto)
-    {
-        if (dto.HotelId == Guid.Empty)
-            return OperationResult.Fail("El hotel del piso es obligatorio.");
-
-        if (dto.Number <= 0)
-            return OperationResult.Fail("El número de piso debe ser mayor que cero.");
-
-        return null;
+        return OperationResult.Fail(FloorRules.DuplicateMessage(dto.Number, dto.BlockId is not null));
     }
 }
