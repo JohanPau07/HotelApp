@@ -17,12 +17,19 @@ public sealed class EfReservationStore : IReservationStore
 
     public async Task<IReadOnlyList<StayRecord>> GetStaysByRoomAsync(Guid roomId)
     {
-        var rows = await _context.Reservations
-            .AsNoTracking()
-            .Where(r => r.RoomId == roomId)
-            .Select(r => new { r.Id, r.CheckIn, r.CheckOut, r.Status })
-            .ToListAsync();
+        try
+        {
+            var rows = await _context.Reservations
+                .AsNoTracking()
+                .Where(r => r.RoomId == roomId)
+                .Select(r => new { r.Id, r.CheckIn, r.CheckOut, r.Status })
+                .ToListAsync();
 
-        return rows.Select(r => new StayRecord(r.Id, r.CheckIn, r.CheckOut, r.Status)).ToList();
+            return rows.Select(r => new StayRecord(r.Id, r.CheckIn, r.CheckOut, r.Status)).ToList();
+        }
+        catch (Exception ex)
+        {
+            throw new DataAccessException("No se pudo consultar las reservas de la habitación. Inténtalo de nuevo más tarde.", ex);
+        }
     }
 }

@@ -17,12 +17,19 @@ public sealed class EfRoomCatalog : IRoomCatalog
 
     public async Task<RoomInfo?> FindAsync(Guid roomId)
     {
-        var room = await _context.Rooms
-            .AsNoTracking()
-            .Where(r => r.Id == roomId)
-            .Select(r => new { r.Id, r.Number, r.Capacity, r.Rate })
-            .FirstOrDefaultAsync();
+        try
+        {
+            var room = await _context.Rooms
+                .AsNoTracking()
+                .Where(r => r.Id == roomId)
+                .Select(r => new { r.Id, r.Number, r.Capacity, r.Rate })
+                .FirstOrDefaultAsync();
 
-        return room is null ? null : new RoomInfo(room.Id, room.Number, room.Capacity, room.Rate);
+            return room is null ? null : new RoomInfo(room.Id, room.Number, room.Capacity, room.Rate);
+        }
+        catch (Exception ex)
+        {
+            throw new DataAccessException("No se pudo consultar la habitación. Inténtalo de nuevo más tarde.", ex);
+        }
     }
 }

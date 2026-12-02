@@ -15,8 +15,38 @@ public sealed class ReservationPolicy
         _clock = clock;
     }
 
-    // checkGuest = false cuando el titular todavía no existe (se crea después de validar)
+    /// <summary>Reglas para crear una reserva. Si la base de datos falla, devuelve un error en lugar de lanzar una excepción.</summary>
+    /// <param name="checkGuest">false cuando el titular todavía no existe (se crea después de validar).</param>
+    /// 
+
+
     public async Task<PolicyOutcome> EvaluateNewAsync(ReservationRequest request, bool checkGuest = true)
+    {
+        try
+        {
+            return await EvaluateNewCoreAsync(request, checkGuest);
+        }
+        catch (DataAccessException ex)
+        {
+            return PolicyOutcome.Fail(ex.Message);
+        }
+    }
+
+    /// <summary>Reglas para modificar o cancelar una reserva. Si la base de datos falla, devuelve un error.</summary>
+    public async Task<PolicyOutcome> EvaluateUpdateAsync(Guid id, ReservationRequest request, CurrentReservation? current)
+    {
+        try
+        {
+            return await EvaluateUpdateCoreAsync(id, request, current);
+        }
+        catch (DataAccessException ex)
+        {
+            return PolicyOutcome.Fail(ex.Message);
+        }
+    }
+
+    // checkGuest = false cuando el titular todavía no existe (se crea después de validar)
+    private async Task<PolicyOutcome> EvaluateNewCoreAsync(ReservationRequest request, bool checkGuest)
     {
         var error = checkGuest ? ReservationRules.ValidateRequest(request) : ReservationRules.ValidateStay(request);
         if (error != null) return PolicyOutcome.Fail(error);
@@ -38,7 +68,7 @@ public sealed class ReservationPolicy
     }
 
     // Reglas para modificar o cancelar una reserva que ya existe
-    public async Task<PolicyOutcome> EvaluateUpdateAsync(Guid id, ReservationRequest request, CurrentReservation? current)
+    private async Task<PolicyOutcome> EvaluateUpdateCoreAsync(Guid id, ReservationRequest request, CurrentReservation? current)
     {
         var error = ReservationRules.ValidateRequest(request);
         if (error != null) return PolicyOutcome.Fail(error);
