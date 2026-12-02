@@ -13,9 +13,9 @@ public class ArchitectureTests
             .Select(a => a.Name ?? "")
             .ToList();
 
-        Assert.False(referenced.Any(n => n.StartsWith("Microsoft.EntityFrameworkCore")));
-        Assert.False(referenced.Any(n => n.StartsWith("Microsoft.Data.SqlClient")));
-        Assert.False(referenced.Any(n => n.StartsWith("System.Data.SqlClient")));
+        Assert.DoesNotContain(referenced, n => n.StartsWith("Microsoft.EntityFrameworkCore"));
+        Assert.DoesNotContain(referenced, n => n.StartsWith("Microsoft.Data.SqlClient"));
+        Assert.DoesNotContain(referenced, n => n.StartsWith("System.Data.SqlClient"));
     }
 
     [Fact]
@@ -26,8 +26,8 @@ public class ArchitectureTests
             .Select(a => a.Name ?? "")
             .ToList();
 
-        Assert.False(referenced.Contains("HotelApp.DAL"));
-        Assert.False(referenced.Contains("HotelApp.BL"));
-        Assert.False(referenced.Contains("HotelApp.Web"));
+        Assert.DoesNotContain("HotelApp.DAL", referenced);
+        Assert.DoesNotContain("HotelApp.BL", referenced);
+        Assert.DoesNotContain("HotelApp.Web", referenced);
     }
 }
