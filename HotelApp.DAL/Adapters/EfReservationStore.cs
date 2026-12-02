@@ -10,7 +10,10 @@ public sealed class EfReservationStore : IReservationStore
 {
     private readonly HotelDbContext _context;
 
-    public EfReservationStore(HotelDbContext context) => _context = context;
+    public EfReservationStore(HotelDbContext context)
+    {
+        _context = context;
+    }
 
     public async Task<IReadOnlyList<StayRecord>> GetStaysByRoomAsync(Guid roomId)
     {

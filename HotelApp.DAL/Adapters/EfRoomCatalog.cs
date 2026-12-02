@@ -10,7 +10,10 @@ public sealed class EfRoomCatalog : IRoomCatalog
 {
     private readonly HotelDbContext _context;
 
-    public EfRoomCatalog(HotelDbContext context) => _context = context;
+    public EfRoomCatalog(HotelDbContext context)
+    {
+        _context = context;
+    }
 
     public async Task<RoomInfo?> FindAsync(Guid roomId)
     {
