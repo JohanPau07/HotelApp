@@ -5,7 +5,7 @@ VisualStudioVersion = 17.14.37216.2
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelApp.BL", "HotelApp.BL\HotelApp.BL.csproj", "{AC080404-CC28-498A-94CE-6E61ED41629C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelApp.Infrastructure", "HotelApp.DAL\HotelApp.Infrastructure.csproj", "{A943991A-31F0-4C1C-9492-5C77A646EA28}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelApp.Infrastructure", "HotelApp.Infrastructure\HotelApp.Infrastructure.csproj", "{A943991A-31F0-4C1C-9492-5C77A646EA28}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelApp.Web", "HotelApp.Web\HotelApp.Web.csproj", "{92AF65F9-E52B-461F-89B3-D462C8521C30}"
 EndProject
