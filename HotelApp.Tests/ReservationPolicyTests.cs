@@ -178,4 +178,28 @@ public class ReservationPolicyTests
         Assert.True(outcome.IsValid);
         Assert.Equal(4500m, outcome.TotalPrice);
     }
+
+    // ---------- Fallos de la base de datos ----------
+
+    [Fact]
+    public async Task Si_falla_la_consulta_de_habitaciones_devuelve_un_error_y_no_lanza_excepcion()
+    {
+        var policy = new ReservationPolicy(new FailingRoomCatalog(), new InMemoryReservationStore(), new FixedClock(Today));
+
+        var outcome = await policy.EvaluateNewAsync(Request(Dec(10), Dec(13)));
+
+        Assert.False(outcome.IsValid);
+        Assert.Contains("No se pudo", outcome.Error);
+    }
+
+    [Fact]
+    public async Task Si_falla_la_consulta_de_reservas_devuelve_un_error_y_no_lanza_excepcion()
+    {
+        var policy = new ReservationPolicy(new InMemoryRoomCatalog().Add(Room101), new FailingReservationStore(), new FixedClock(Today));
+
+        var outcome = await policy.EvaluateNewAsync(Request(Dec(10), Dec(13)));
+
+        Assert.False(outcome.IsValid);
+        Assert.Contains("No se pudo", outcome.Error);
+    }
 }

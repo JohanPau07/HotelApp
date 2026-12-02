@@ -8,31 +8,65 @@ namespace HotelApp.DAL.Repositories;
 
 public abstract class BaseRepository<TEntity> : IBaseRepository<TEntity> where TEntity : class
 {
+    private const string ReadErrorMessage = "No se pudo consultar la base de datos. Inténtalo de nuevo más tarde.";
+
+    // Códigos de error de SQL Server
+    private const int ForeignKeyViolation = 547;
+    private const int DuplicateIndexKey = 2601;
+    private const int UniqueConstraintViolation = 2627;
+
     protected readonly HotelDbContext _context;
 
-    protected BaseRepository(HotelDbContext context) => _context = context;
+    protected BaseRepository(HotelDbContext context)
+    {
+        _context = context;
+    }
 
-    public virtual async Task<OperationResult> GetAllAsync() =>
-        OperationResult.Ok("Registros obtenidos",
-            await _context.Set<TEntity>().AsNoTracking().ToListAsync());
+    public virtual async Task<OperationResult> GetAllAsync()
+    {
+        try
+        {
+            var records = await _context.Set<TEntity>().AsNoTracking().ToListAsync();
+            return OperationResult.Ok("Registros obtenidos", records);
+        }
+        catch (Exception)
+        {
+            return OperationResult.Fail(ReadErrorMessage);
+        }
+    }
 
     public virtual async Task<OperationResult> GetByIdAsync(Guid id)
     {
-        var entity = await _context.Set<TEntity>().FindAsync(id);
-        return entity is null
-            ? OperationResult.Fail("Registro no encontrado")
-            : OperationResult.Ok("Registro obtenido", entity);
+        try
+        {
+            var entity = await _context.Set<TEntity>().FindAsync(id);
+            if (entity is null) return OperationResult.Fail("Registro no encontrado");
+
+            return OperationResult.Ok("Registro obtenido", entity);
+        }
+        catch (Exception)
+        {
+            return OperationResult.Fail(ReadErrorMessage);
+        }
     }
 
     public virtual async Task<OperationResult> RemoveAsync(Guid id)
     {
-        var entity = await _context.Set<TEntity>().FindAsync(id);
+        TEntity? entity;
+        try
+        {
+            entity = await _context.Set<TEntity>().FindAsync(id);
+        }
+        catch (Exception)
+        {
+            return OperationResult.Fail(ReadErrorMessage);
+        }
+
         if (entity is null) return OperationResult.Fail("Registro no encontrado");
 
         _context.Set<TEntity>().Remove(entity);
         return await SaveAsync("Registro eliminado");
     }
-
 
     protected async Task<OperationResult> SaveAsync(string okMessage, object? data = null)
     {
@@ -43,16 +77,27 @@ public abstract class BaseRepository<TEntity> : IBaseRepository<TEntity> where T
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException sql)
         {
-            return OperationResult.Fail(sql.Number switch
-            {
-                547 => "No se puede eliminar porque este registro está en uso por otros registros. Elimina o cambia primero los que dependen de él.",
-                2601 or 2627 => "Ya existe un registro con esos datos. Revisa el nombre o número e inténtalo de nuevo.",
-                _ => sql.Message
-            });
+            return OperationResult.Fail(GetSqlErrorMessage(sql));
         }
         catch (Exception ex)
         {
             return OperationResult.Fail(ex.InnerException?.Message ?? ex.Message);
         }
+    }
+
+    // Traduce el código de error de SQL Server a un mensaje entendible
+    private static string GetSqlErrorMessage(SqlException sql)
+    {
+        if (sql.Number == ForeignKeyViolation)
+        {
+            return "No se puede eliminar porque este registro está en uso por otros registros. Elimina o cambia primero los que dependen de él.";
+        }
+
+        if (sql.Number == DuplicateIndexKey || sql.Number == UniqueConstraintViolation)
+        {
+            return "Ya existe un registro con esos datos. Revisa el nombre o número e inténtalo de nuevo.";
+        }
+
+        return sql.Message;
     }
 }
