@@ -43,7 +43,7 @@ public static class ReservationRules
         return null;
     }
 
-    // Antes esta regla estaba escrita en LINQ dentro del repositorio de EF
+
     public static string? ValidateAvailability(
         DateOnly checkIn, DateOnly checkOut, IEnumerable<StayRecord> existingStays, Guid? excludeId = null)
     {
@@ -60,11 +60,18 @@ public static class ReservationRules
 
     // El día de salida de una estadía sí puede ser el día de entrada de la siguiente
     public static bool Overlaps(DateOnly checkInA, DateOnly checkOutA, DateOnly checkInB, DateOnly checkOutB)
-        => checkInB < checkOutA && checkInA < checkOutB;
+    {
+        return checkInB < checkOutA && checkInA < checkOutB;
+    }
 
-    public static int Nights(DateOnly checkIn, DateOnly checkOut) => checkOut.DayNumber - checkIn.DayNumber;
+    public static int Nights(DateOnly checkIn, DateOnly checkOut)
+    {
+        return checkOut.DayNumber - checkIn.DayNumber;
+    }
 
     // Noches por la tarifa de la habitación
     public static decimal CalculateTotal(RoomInfo room, DateOnly checkIn, DateOnly checkOut)
-        => Nights(checkIn, checkOut) * room.Rate;
+    {
+        return Nights(checkIn, checkOut) * room.Rate;
+    }
 }

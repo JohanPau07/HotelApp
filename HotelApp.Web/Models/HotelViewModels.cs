@@ -1,4 +1,4 @@
-﻿using HotelApp.DAL.Models;
+﻿using HotelApp.Domain.Models;
 
 namespace HotelApp.Web.Models;
 

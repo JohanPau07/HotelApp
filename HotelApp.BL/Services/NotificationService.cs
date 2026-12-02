@@ -1,11 +1,11 @@
 ﻿using HotelApp.BL.Base;
 using HotelApp.BL.Dtos.Notification;
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Interfaces;
-using HotelApp.DAL.Models;
-using HotelApp.DAL.Models.Base;
-using HotelApp.DAL.Models.Objects.Notification;
-using HotelApp.DAL.Models.Result;
+using HotelApp.Domain.Interfaces;
+using HotelApp.Domain.Models;
+using HotelApp.Domain.Models.Objects.Notification;
+using HotelApp.Domain.Models.Result;
+using HotelApp.Domain.Notifications;
 
 namespace HotelApp.BL.Services;
 
@@ -20,8 +20,8 @@ public class NotificationService : BaseService<Notification, SaveNotificationDto
 
     public override Task<OperationResult> SaveAsync(SaveNotificationDto dto)
     {
-        var error = Validate(dto);
-        if (error != null) return Task.FromResult(error);
+        var error = NotificationRules.Validate(dto);
+        if (error != null) return Task.FromResult(OperationResult.Fail(error));
 
         return _notificationRepository.AddAsync(new NotificationAdd
         {
@@ -36,8 +36,8 @@ public class NotificationService : BaseService<Notification, SaveNotificationDto
 
     public override Task<OperationResult> UpdateAsync(UpdateNotificationDto dto)
     {
-        var error = Validate(dto);
-        if (error != null) return Task.FromResult(error);
+        var error = NotificationRules.Validate(dto);
+        if (error != null) return Task.FromResult(OperationResult.Fail(error));
 
         return _notificationRepository.UpdateAsync(new NotificationUpdate
         {
@@ -49,18 +49,5 @@ public class NotificationService : BaseService<Notification, SaveNotificationDto
             SentAt = dto.SentAt,
             FailureReason = dto.FailureReason?.Trim()
         });
-    }
-
-    private static OperationResult? Validate(NotificationBase dto)
-    {
-        if (dto.ReservationId == Guid.Empty)
-            return OperationResult.Fail("La reserva de la notificación es obligatoria.");
-        if (dto.Type > 2)
-            return OperationResult.Fail("El tipo de notificación no es válido.");
-        if (string.IsNullOrWhiteSpace(dto.Message))
-            return OperationResult.Fail("El mensaje de la notificación es obligatorio.");
-        if (dto.Status > 2)
-            return OperationResult.Fail("El estado de la notificación no es válido.");
-        return null;
     }
 }

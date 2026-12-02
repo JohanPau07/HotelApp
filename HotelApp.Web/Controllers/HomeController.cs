@@ -1,5 +1,5 @@
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Models;
+using HotelApp.Domain.Models;
 using HotelApp.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;

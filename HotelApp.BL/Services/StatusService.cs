@@ -1,5 +1,5 @@
 ﻿using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Interfaces;
+using HotelApp.Domain.Interfaces;
 
 namespace HotelApp.BL.Services;
 

@@ -16,8 +16,18 @@ public sealed record CurrentReservation(byte Status, decimal TotalPrice);
 
 public sealed record PolicyOutcome(string? Error, decimal TotalPrice)
 {
-    public bool IsValid => Error is null;
+    public bool IsValid
+    {
+        get { return Error is null; }
+    }
 
-    public static PolicyOutcome Fail(string error) => new(error, 0);
-    public static PolicyOutcome Ok(decimal totalPrice) => new(null, totalPrice);
+    public static PolicyOutcome Fail(string error)
+    {
+        return new PolicyOutcome(error, 0);
+    }
+
+    public static PolicyOutcome Ok(decimal totalPrice)
+    {
+        return new PolicyOutcome(null, totalPrice);
+    }
 }

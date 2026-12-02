@@ -1,11 +1,12 @@
 ﻿using HotelApp.BL.Base;
 using HotelApp.BL.Dtos.Block;
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Interfaces;
-using HotelApp.DAL.Models;
-using HotelApp.DAL.Models.Base;
-using HotelApp.DAL.Models.Objects.Block;
-using HotelApp.DAL.Models.Result;
+using HotelApp.Domain.Blocks;
+using HotelApp.Domain.Interfaces;
+using HotelApp.Domain.Models;
+using HotelApp.Domain.Models.Base;
+using HotelApp.Domain.Models.Objects.Block;
+using HotelApp.Domain.Models.Result;
 
 namespace HotelApp.BL.Services;
 
@@ -20,8 +21,8 @@ public class BlockService : BaseService<Block, SaveBlockDto, UpdateBlockDto>, IB
 
     public override async Task<OperationResult> SaveAsync(SaveBlockDto dto)
     {
-        var error = Validate(dto);
-        if (error != null) return error;
+        var error = BlockRules.Validate(dto);
+        if (error != null) return OperationResult.Fail(error);
 
         var duplicateError = await ValidateDuplicateAsync(dto, null);
         if (duplicateError != null) return duplicateError;
@@ -36,8 +37,8 @@ public class BlockService : BaseService<Block, SaveBlockDto, UpdateBlockDto>, IB
 
     public override async Task<OperationResult> UpdateAsync(UpdateBlockDto dto)
     {
-        var error = Validate(dto);
-        if (error != null) return error;
+        var error = BlockRules.Validate(dto);
+        if (error != null) return OperationResult.Fail(error);
 
         var duplicateError = await ValidateDuplicateAsync(dto, dto.Id);
         if (duplicateError != null) return duplicateError;
@@ -60,18 +61,6 @@ public class BlockService : BaseService<Block, SaveBlockDto, UpdateBlockDto>, IB
         var exists = await _blockRepository.ExistsActiveAsync(dto.HotelId, name, excludeId);
         if (!exists) return null;
 
-        return OperationResult.Fail(
-            $"Ya existe un bloque llamado '{name}' activo en ese hotel. Usa otro nombre o desactiva el bloque existente.");
-    }
-
-    private static OperationResult? Validate(BlockBase dto)
-    {
-        if (dto.HotelId == Guid.Empty)
-            return OperationResult.Fail("El hotel del bloque es obligatorio.");
-
-        if (string.IsNullOrWhiteSpace(dto.Name))
-            return OperationResult.Fail("El nombre del bloque es obligatorio.");
-
-        return null;
+        return OperationResult.Fail(BlockRules.DuplicateMessage(name));
     }
 }

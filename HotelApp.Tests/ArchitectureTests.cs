@@ -1,33 +1,57 @@
-﻿using HotelApp.Domain.Reservations;
+﻿using HotelApp.BL.Services;
+using HotelApp.Domain.Reservations;
 
 namespace HotelApp.Tests;
 
-// El núcleo del negocio no puede depender de la persistencia
+// Las dependencias solo apuntan hacia adentro: Infrastructure -> BL -> Domain
 public class ArchitectureTests
 {
-    [Fact]
-    public void El_dominio_no_referencia_Entity_Framework_ni_SQL_Server()
+    private static List<string> ReferencedBy(Type type)
     {
-        var referenced = typeof(ReservationPolicy).Assembly
+        return type.Assembly
             .GetReferencedAssemblies()
             .Select(a => a.Name ?? "")
             .ToList();
-
-        Assert.False(referenced.Any(n => n.StartsWith("Microsoft.EntityFrameworkCore")));
-        Assert.False(referenced.Any(n => n.StartsWith("Microsoft.Data.SqlClient")));
-        Assert.False(referenced.Any(n => n.StartsWith("System.Data.SqlClient")));
     }
 
     [Fact]
-    public void El_dominio_no_referencia_las_capas_de_persistencia_ni_de_aplicacion()
+    public void El_dominio_no_referencia_Entity_Framework_ni_SQL_Server()
     {
-        var referenced = typeof(ReservationPolicy).Assembly
-            .GetReferencedAssemblies()
-            .Select(a => a.Name ?? "")
-            .ToList();
+        var referenced = ReferencedBy(typeof(ReservationPolicy));
 
-        Assert.False(referenced.Contains("HotelApp.DAL"));
-        Assert.False(referenced.Contains("HotelApp.BL"));
-        Assert.False(referenced.Contains("HotelApp.Web"));
+        Assert.DoesNotContain(referenced, n => n.StartsWith("Microsoft.EntityFrameworkCore"));
+        Assert.DoesNotContain(referenced, n => n.StartsWith("Microsoft.Data.SqlClient"));
+        Assert.DoesNotContain(referenced, n => n.StartsWith("System.Data.SqlClient"));
+    }
+
+    [Fact]
+    public void El_dominio_no_referencia_otras_capas()
+    {
+        var referenced = ReferencedBy(typeof(ReservationPolicy));
+
+        Assert.DoesNotContain("HotelApp.Infrastructure", referenced);
+        Assert.DoesNotContain("HotelApp.BL", referenced);
+        Assert.DoesNotContain("HotelApp.Web", referenced);
+        Assert.DoesNotContain("HotelApp.Api", referenced);
+    }
+
+    [Fact]
+    public void La_aplicacion_no_referencia_Entity_Framework_ni_SQL_Server()
+    {
+        var referenced = ReferencedBy(typeof(ReservationService));
+
+        Assert.DoesNotContain(referenced, n => n.StartsWith("Microsoft.EntityFrameworkCore"));
+        Assert.DoesNotContain(referenced, n => n.StartsWith("Microsoft.Data.SqlClient"));
+        Assert.DoesNotContain(referenced, n => n.StartsWith("System.Data.SqlClient"));
+    }
+
+    [Fact]
+    public void La_aplicacion_no_referencia_la_infraestructura_ni_la_web()
+    {
+        var referenced = ReferencedBy(typeof(ReservationService));
+
+        Assert.DoesNotContain("HotelApp.Infrastructure", referenced);
+        Assert.DoesNotContain("HotelApp.Web", referenced);
+        Assert.DoesNotContain("HotelApp.Api", referenced);
     }
 }
