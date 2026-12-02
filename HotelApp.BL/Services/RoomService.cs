@@ -21,8 +21,8 @@ public class RoomService : BaseService<Room, SaveRoomDto, UpdateRoomDto>, IRoomS
 
     public override async Task<OperationResult> SaveAsync(SaveRoomDto dto)
     {
-        var error = Validate(dto);
-        if (error != null) return error;
+        var error = RoomRules.Validate(dto);
+        if (error != null) return OperationResult.Fail(error);
 
         var duplicateError = await ValidateDuplicateAsync(dto, null);
         if (duplicateError != null) return duplicateError;
@@ -42,8 +42,8 @@ public class RoomService : BaseService<Room, SaveRoomDto, UpdateRoomDto>, IRoomS
 
     public override async Task<OperationResult> UpdateAsync(UpdateRoomDto dto)
     {
-        var error = Validate(dto);
-        if (error != null) return error;
+        var error = RoomRules.Validate(dto);
+        if (error != null) return OperationResult.Fail(error);
 
         var duplicateError = await ValidateDuplicateAsync(dto, dto.Id);
         if (duplicateError != null) return duplicateError;
@@ -61,6 +61,7 @@ public class RoomService : BaseService<Room, SaveRoomDto, UpdateRoomDto>, IRoomS
             Description = dto.Description?.Trim()
         });
     }
+
     public async Task<List<Room>> GetBookableRoomsAsync()
     {
         var result = await GetAllAsync();
@@ -75,7 +76,7 @@ public class RoomService : BaseService<Room, SaveRoomDto, UpdateRoomDto>, IRoomS
             .ToList();
     }
 
-    // no puede haber dos habitaciones activas con el mismo número en el mismo piso
+    // RN: no puede haber dos habitaciones activas con el mismo número en el mismo piso
     private async Task<OperationResult?> ValidateDuplicateAsync(RoomBase dto, Guid? excludeId)
     {
         if (!dto.IsActive) return null;
@@ -84,26 +85,6 @@ public class RoomService : BaseService<Room, SaveRoomDto, UpdateRoomDto>, IRoomS
         var exists = await _roomRepository.ExistsActiveAsync(dto.FloorId, number, excludeId);
         if (!exists) return null;
 
-        return OperationResult.Fail(
-            $"La habitación {number} ya existe en este piso. Usa otro número o desactiva la habitación existente.");
-    }
-
-    private static OperationResult? Validate(RoomBase dto)
-    {
-        if (dto.FloorId == Guid.Empty)
-            return OperationResult.Fail("El piso de la habitación es obligatorio.");
-        if (dto.RoomTypeId == Guid.Empty)
-            return OperationResult.Fail("El tipo de habitación es obligatorio.");
-        if (string.IsNullOrWhiteSpace(dto.Number))
-            return OperationResult.Fail("El número de habitación es obligatorio.");
-        if (dto.Capacity <= 0)
-            return OperationResult.Fail("La capacidad debe ser mayor que cero.");
-        if (dto.Rate <= 0)
-            return OperationResult.Fail("La tarifa debe ser mayor que cero.");
-        if (!RoomStatus.IsValid(dto.Status))
-            return OperationResult.Fail("El estado de la habitación no es válido.");
-        if (dto.Description is { Length: > 500 })
-            return OperationResult.Fail("La descripción de la habitación no puede superar los 500 caracteres.");
-        return null;
+        return OperationResult.Fail(RoomRules.DuplicateMessage(number));
     }
 }
