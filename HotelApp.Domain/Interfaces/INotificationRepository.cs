@@ -2,7 +2,7 @@
 using HotelApp.Domain.Models.Objects.Notification;
 using HotelApp.Domain.Models.Result;
 
-namespace HotelApp.DAL.Interfaces;
+namespace HotelApp.Domain.Interfaces;
 
 public interface INotificationRepository : IBaseRepository<Notification>
 {

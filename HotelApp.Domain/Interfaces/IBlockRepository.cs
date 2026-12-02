@@ -2,7 +2,7 @@
 using HotelApp.Domain.Models.Objects.Block;
 using HotelApp.Domain.Models.Result;
 
-namespace HotelApp.DAL.Interfaces;
+namespace HotelApp.Domain.Interfaces;
 
 public interface IBlockRepository : IBaseRepository<Block>
 {

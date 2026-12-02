@@ -1,7 +1,7 @@
 ﻿using HotelApp.BL.Base;
 using HotelApp.BL.Dtos.Reservation;
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Interfaces;
+using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Models;
 using HotelApp.Domain.Models.Base;
 using HotelApp.Domain.Models.Objects.Reservation;

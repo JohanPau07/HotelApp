@@ -2,7 +2,7 @@
 using HotelApp.Domain.Models.Objects.Room;
 using HotelApp.Domain.Models.Result;
 
-namespace HotelApp.DAL.Interfaces;
+namespace HotelApp.Domain.Interfaces;
 
 public interface IRoomRepository : IBaseRepository<Room>
 {

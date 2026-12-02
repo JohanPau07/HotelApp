@@ -1,5 +1,5 @@
 ﻿using HotelApp.DAL.Data;
-using HotelApp.DAL.Interfaces;
+using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Models;
 using HotelApp.Domain.Models.Objects.Reservation;
 using HotelApp.Domain.Models.Result;

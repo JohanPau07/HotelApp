@@ -1,6 +1,6 @@
 ﻿using HotelApp.BL.Dtos;
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Interfaces;
+using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Models.Result;
 
 namespace HotelApp.BL.Base;

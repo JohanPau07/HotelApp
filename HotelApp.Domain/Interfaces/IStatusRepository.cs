@@ -1,6 +1,6 @@
 ﻿using HotelApp.Domain.Models;
 
-namespace HotelApp.DAL.Interfaces;
+namespace HotelApp.Domain.Interfaces;
 
 public interface IStatusRepository
 {

@@ -2,7 +2,7 @@
 using HotelApp.Domain.Models.Objects.Guest;
 using HotelApp.Domain.Models.Result;
 
-namespace HotelApp.DAL.Interfaces;
+namespace HotelApp.Domain.Interfaces;
 
 public interface IGuestRepository : IBaseRepository<Guest>
 {

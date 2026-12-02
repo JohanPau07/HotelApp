@@ -1,6 +1,6 @@
 ﻿using HotelApp.BL.Interfaces;
 using HotelApp.BL.Services;
-using HotelApp.DAL.Interfaces;
+using HotelApp.Domain.Interfaces;
 using HotelApp.DAL.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 

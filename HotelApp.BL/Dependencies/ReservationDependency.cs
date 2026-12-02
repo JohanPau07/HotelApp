@@ -1,6 +1,6 @@
 ﻿using HotelApp.BL.Interfaces;
 using HotelApp.BL.Services;
-using HotelApp.DAL.Interfaces;
+using HotelApp.Domain.Interfaces;
 using HotelApp.DAL.Repositories;
 using HotelApp.Domain.Ports;
 using HotelApp.Domain.Reservations;
