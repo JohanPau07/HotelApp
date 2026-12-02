@@ -24,16 +24,15 @@ public class FloorRepository : BaseRepository<Floor>, IFloorRepository
         return await SaveAsync("Piso creado", floor);
     }
 
-    public async Task<OperationResult> UpdateAsync(FloorUpdate model)
+    public Task<OperationResult> UpdateAsync(FloorUpdate model)
     {
-        var floor = await _context.Floors.FindAsync(model.Id);
-        if (floor is null) return OperationResult.Fail("Piso no encontrado");
-
-        floor.HotelId = model.HotelId;
-        floor.BlockId = model.BlockId;
-        floor.Number = model.Number;
-        floor.IsActive = model.IsActive;
-        return await SaveAsync("Piso actualizado", floor);
+        return UpdateEntityAsync(model.Id, "Piso no encontrado", "Piso actualizado", floor =>
+        {
+            floor.HotelId = model.HotelId;
+            floor.BlockId = model.BlockId;
+            floor.Number = model.Number;
+            floor.IsActive = model.IsActive;
+        });
     }
     public async Task<bool> ExistsActiveAsync(Guid hotelId, Guid? blockId, int number, Guid? excludeId = null)
     {

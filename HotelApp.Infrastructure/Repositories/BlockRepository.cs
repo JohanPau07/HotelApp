@@ -23,15 +23,14 @@ public class BlockRepository : BaseRepository<Block>, IBlockRepository
         return await SaveAsync("Bloque creado", block);
     }
 
-    public async Task<OperationResult> UpdateAsync(BlockUpdate model)
+    public Task<OperationResult> UpdateAsync(BlockUpdate model)
     {
-        var block = await _context.Blocks.FindAsync(model.Id);
-        if (block is null) return OperationResult.Fail("Bloque no encontrado");
-
-        block.HotelId = model.HotelId;
-        block.Name = model.Name;
-        block.IsActive = model.IsActive;
-        return await SaveAsync("Bloque actualizado", block);
+        return UpdateEntityAsync(model.Id, "Bloque no encontrado", "Bloque actualizado", block =>
+        {
+            block.HotelId = model.HotelId;
+            block.Name = model.Name;
+            block.IsActive = model.IsActive;
+        });
     }
     public async Task<bool> ExistsActiveAsync(Guid hotelId, string name, Guid? excludeId = null)
     {

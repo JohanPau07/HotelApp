@@ -22,14 +22,13 @@ public class RoomTypeRepository : BaseRepository<RoomType>, IRoomTypeRepository
         return await SaveAsync("Tipo de habitación creado", roomType);
     }
 
-    public async Task<OperationResult> UpdateAsync(RoomTypeUpdate model)
+    public Task<OperationResult> UpdateAsync(RoomTypeUpdate model)
     {
-        var roomType = await _context.RoomTypes.FindAsync(model.Id);
-        if (roomType is null) return OperationResult.Fail("Tipo de habitación no encontrado");
-
-        roomType.Name = model.Name;
-        roomType.BaseRate = model.BaseRate;
-        roomType.Capacity = model.Capacity;
-        return await SaveAsync("Tipo de habitación actualizado", roomType);
+        return UpdateEntityAsync(model.Id, "Tipo de habitación no encontrado", "Tipo de habitación actualizado", roomType =>
+        {
+            roomType.Name = model.Name;
+            roomType.BaseRate = model.BaseRate;
+            roomType.Capacity = model.Capacity;
+        });
     }
 }

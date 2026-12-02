@@ -26,18 +26,17 @@ public class NotificationRepository : BaseRepository<Notification>, INotificatio
         return await SaveAsync("Notificación creada", notification);
     }
 
-    public async Task<OperationResult> UpdateAsync(NotificationUpdate model)
+    public Task<OperationResult> UpdateAsync(NotificationUpdate model)
     {
-        var notification = await _context.Notifications.FindAsync(model.Id);
-        if (notification is null) return OperationResult.Fail("Notificación no encontrada");
-
-        notification.ReservationId = model.ReservationId;
-        notification.Type = model.Type;
-        notification.Message = model.Message;
-        notification.Status = model.Status;
-        notification.SentAt = model.SentAt;
-        notification.FailureReason = model.FailureReason;
-        notification.UpdatedAt = DateTime.Now;
-        return await SaveAsync("Notificación actualizada", notification);
+        return UpdateEntityAsync(model.Id, "Notificación no encontrada", "Notificación actualizada", notification =>
+        {
+            notification.ReservationId = model.ReservationId;
+            notification.Type = model.Type;
+            notification.Message = model.Message;
+            notification.Status = model.Status;
+            notification.SentAt = model.SentAt;
+            notification.FailureReason = model.FailureReason;
+            notification.UpdatedAt = DateTime.Now;
+        });
     }
 }

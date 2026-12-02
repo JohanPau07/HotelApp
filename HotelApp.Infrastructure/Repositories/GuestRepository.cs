@@ -24,16 +24,15 @@ public class GuestRepository : BaseRepository<Guest>, IGuestRepository
         return await SaveAsync("Huésped creado", guest);
     }
 
-    public async Task<OperationResult> UpdateAsync(GuestUpdate model)
+    public Task<OperationResult> UpdateAsync(GuestUpdate model)
     {
-        var guest = await _context.Guests.FindAsync(model.Id);
-        if (guest is null) return OperationResult.Fail("Huésped no encontrado");
-
-        guest.FirstName = model.FirstName;
-        guest.LastName = model.LastName;
-        guest.DocumentId = model.DocumentId;
-        guest.Email = model.Email;
-        guest.Phone = model.Phone;
-        return await SaveAsync("Huésped actualizado", guest);
+        return UpdateEntityAsync(model.Id, "Huésped no encontrado", "Huésped actualizado", guest =>
+        {
+            guest.FirstName = model.FirstName;
+            guest.LastName = model.LastName;
+            guest.DocumentId = model.DocumentId;
+            guest.Email = model.Email;
+            guest.Phone = model.Phone;
+        });
     }
 }

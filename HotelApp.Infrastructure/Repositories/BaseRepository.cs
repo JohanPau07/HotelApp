@@ -68,6 +68,29 @@ public abstract class BaseRepository<TEntity> : IBaseRepository<TEntity> where T
         return await SaveAsync("Registro eliminado");
     }
 
+    // Busca la entidad, aplica los cambios y guarda; si la base de datos falla devuelve un mensaje en vez de lanzar la excepción
+    protected async Task<OperationResult> UpdateEntityAsync(
+        Guid id,
+        string notFoundMessage,
+        string okMessage,
+        Action<TEntity> applyChanges)
+    {
+        TEntity? entity;
+        try
+        {
+            entity = await _context.Set<TEntity>().FindAsync(id);
+        }
+        catch (Exception)
+        {
+            return OperationResult.Fail(ReadErrorMessage);
+        }
+
+        if (entity is null) return OperationResult.Fail(notFoundMessage);
+
+        applyChanges(entity);
+        return await SaveAsync(okMessage, entity);
+    }
+
     protected async Task<OperationResult> SaveAsync(string okMessage, object? data = null)
     {
         try

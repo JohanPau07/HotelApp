@@ -27,19 +27,18 @@ public class ReservationRepository : BaseRepository<Reservation>, IReservationRe
         return await SaveAsync("Reserva creada", reservation);
     }
 
-    public async Task<OperationResult> UpdateAsync(ReservationUpdate model)
+    public Task<OperationResult> UpdateAsync(ReservationUpdate model)
     {
-        var reservation = await _context.Reservations.FindAsync(model.Id);
-        if (reservation is null) return OperationResult.Fail("Reserva no encontrada");
-
-        reservation.RoomId = model.RoomId;
-        reservation.GuestId = model.GuestId;
-        reservation.CheckIn = model.CheckIn;
-        reservation.CheckOut = model.CheckOut;
-        reservation.GuestCount = model.GuestCount;
-        reservation.TotalPrice = model.TotalPrice;
-        reservation.Status = model.Status;
-        reservation.UpdatedAt = DateTime.Now;
-        return await SaveAsync("Reserva actualizada", reservation);
+        return UpdateEntityAsync(model.Id, "Reserva no encontrada", "Reserva actualizada", reservation =>
+        {
+            reservation.RoomId = model.RoomId;
+            reservation.GuestId = model.GuestId;
+            reservation.CheckIn = model.CheckIn;
+            reservation.CheckOut = model.CheckOut;
+            reservation.GuestCount = model.GuestCount;
+            reservation.TotalPrice = model.TotalPrice;
+            reservation.Status = model.Status;
+            reservation.UpdatedAt = DateTime.Now;
+        });
     }
 }

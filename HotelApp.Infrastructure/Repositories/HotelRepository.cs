@@ -25,17 +25,16 @@ public class HotelRepository : BaseRepository<Hotel>, IHotelRepository
         return await SaveAsync("Hotel creado", hotel);
     }
 
-    public async Task<OperationResult> UpdateAsync(HotelUpdate model)
+    public Task<OperationResult> UpdateAsync(HotelUpdate model)
     {
-        var hotel = await _context.Hotels.FindAsync(model.Id);
-        if (hotel is null) return OperationResult.Fail("Hotel no encontrado");
-
-        hotel.Name = model.Name;
-        hotel.Address = model.Address;
-        hotel.IsActive = model.IsActive;
-        hotel.Stars = model.Stars;
-        hotel.Description = model.Description;
-        hotel.Services = model.Services;
-        return await SaveAsync("Hotel actualizado", hotel);
+        return UpdateEntityAsync(model.Id, "Hotel no encontrado", "Hotel actualizado", hotel =>
+        {
+            hotel.Name = model.Name;
+            hotel.Address = model.Address;
+            hotel.IsActive = model.IsActive;
+            hotel.Stars = model.Stars;
+            hotel.Description = model.Description;
+            hotel.Services = model.Services;
+        });
     }
 }

@@ -28,20 +28,19 @@ public class RoomRepository : BaseRepository<Room>, IRoomRepository
         return await SaveAsync("Habitación creada", room);
     }
 
-    public async Task<OperationResult> UpdateAsync(RoomUpdate model)
+    public Task<OperationResult> UpdateAsync(RoomUpdate model)
     {
-        var room = await _context.Rooms.FindAsync(model.Id);
-        if (room is null) return OperationResult.Fail("Habitación no encontrada");
-
-        room.FloorId = model.FloorId;
-        room.RoomTypeId = model.RoomTypeId;
-        room.Number = model.Number;
-        room.Capacity = model.Capacity;
-        room.Rate = model.Rate;
-        room.Status = model.Status;
-        room.IsActive = model.IsActive;
-        room.Description = model.Description;
-        return await SaveAsync("Habitación actualizada", room);
+        return UpdateEntityAsync(model.Id, "Habitación no encontrada", "Habitación actualizada", room =>
+        {
+            room.FloorId = model.FloorId;
+            room.RoomTypeId = model.RoomTypeId;
+            room.Number = model.Number;
+            room.Capacity = model.Capacity;
+            room.Rate = model.Rate;
+            room.Status = model.Status;
+            room.IsActive = model.IsActive;
+            room.Description = model.Description;
+        });
     }
 
     public async Task<bool> ExistsActiveAsync(Guid floorId, string number, Guid? excludeId = null)
