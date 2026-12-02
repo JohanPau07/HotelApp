@@ -101,7 +101,7 @@ public class ReservationService : BaseService<Reservation, SaveReservationDto, U
     // Si el documento ya existe se reutiliza el huésped; si no, se crea
     private async Task<OperationResult> FindOrCreateGuestAsync(BookReservationDto dto)
     {
-        var documentId = dto.DocumentId.Trim();
+        var documentId = (dto.DocumentId ?? string.Empty).Trim();
         var all = await _guestService.GetAllAsync();
         var guests = all.Data as List<Guest> ?? new List<Guest>();
 

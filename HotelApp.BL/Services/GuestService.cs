@@ -1,9 +1,9 @@
 ﻿using HotelApp.BL.Base;
 using HotelApp.BL.Dtos.Guest;
 using HotelApp.BL.Interfaces;
+using HotelApp.Domain.Guests;
 using HotelApp.Domain.Interfaces;
 using HotelApp.Domain.Models;
-using HotelApp.Domain.Models.Base;
 using HotelApp.Domain.Models.Objects.Guest;
 using HotelApp.Domain.Models.Result;
 
@@ -20,8 +20,8 @@ public class GuestService : BaseService<Guest, SaveGuestDto, UpdateGuestDto>, IG
 
     public override Task<OperationResult> SaveAsync(SaveGuestDto dto)
     {
-        var error = Validate(dto);
-        if (error != null) return Task.FromResult(error);
+        var error = GuestRules.Validate(dto);
+        if (error != null) return Task.FromResult(OperationResult.Fail(error));
 
         return _guestRepository.AddAsync(new GuestAdd
         {
@@ -35,8 +35,8 @@ public class GuestService : BaseService<Guest, SaveGuestDto, UpdateGuestDto>, IG
 
     public override Task<OperationResult> UpdateAsync(UpdateGuestDto dto)
     {
-        var error = Validate(dto);
-        if (error != null) return Task.FromResult(error);
+        var error = GuestRules.Validate(dto);
+        if (error != null) return Task.FromResult(OperationResult.Fail(error));
 
         return _guestRepository.UpdateAsync(new GuestUpdate
         {
@@ -47,18 +47,5 @@ public class GuestService : BaseService<Guest, SaveGuestDto, UpdateGuestDto>, IG
             Email = dto.Email?.Trim(),
             Phone = dto.Phone?.Trim()
         });
-    }
-
-    private static OperationResult? Validate(GuestBase dto)
-    {
-        if (string.IsNullOrWhiteSpace(dto.FirstName))
-            return OperationResult.Fail("El nombre del huésped es obligatorio.");
-        if (string.IsNullOrWhiteSpace(dto.LastName))
-            return OperationResult.Fail("El apellido del huésped es obligatorio.");
-        if (string.IsNullOrWhiteSpace(dto.DocumentId))
-            return OperationResult.Fail("El documento de identidad es obligatorio.");
-        if (!string.IsNullOrWhiteSpace(dto.Email) && !dto.Email.Contains('@'))
-            return OperationResult.Fail("El correo electrónico no es válido.");
-        return null;
     }
 }
