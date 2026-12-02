@@ -1,4 +1,4 @@
-﻿using HotelApp.DAL.Models;
+﻿using HotelApp.Domain.Models;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace HotelApp.Web.Models;

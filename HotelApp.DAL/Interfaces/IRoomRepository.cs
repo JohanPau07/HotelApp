@@ -1,6 +1,6 @@
-﻿using HotelApp.DAL.Models;
-using HotelApp.DAL.Models.Objects.Room;
-using HotelApp.DAL.Models.Result;
+﻿using HotelApp.Domain.Models;
+using HotelApp.Domain.Models.Objects.Room;
+using HotelApp.Domain.Models.Result;
 
 namespace HotelApp.DAL.Interfaces;
 

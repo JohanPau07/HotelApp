@@ -2,10 +2,10 @@
 using HotelApp.BL.Dtos.Guest;
 using HotelApp.BL.Interfaces;
 using HotelApp.DAL.Interfaces;
-using HotelApp.DAL.Models;
-using HotelApp.DAL.Models.Base;
-using HotelApp.DAL.Models.Objects.Guest;
-using HotelApp.DAL.Models.Result;
+using HotelApp.Domain.Models;
+using HotelApp.Domain.Models.Base;
+using HotelApp.Domain.Models.Objects.Guest;
+using HotelApp.Domain.Models.Result;
 
 namespace HotelApp.BL.Services;
 

@@ -1,6 +1,6 @@
-﻿using HotelApp.DAL.Models;
-using HotelApp.DAL.Models.Objects.Notification;
-using HotelApp.DAL.Models.Result;
+﻿using HotelApp.Domain.Models;
+using HotelApp.Domain.Models.Objects.Notification;
+using HotelApp.Domain.Models.Result;
 
 namespace HotelApp.DAL.Interfaces;
 

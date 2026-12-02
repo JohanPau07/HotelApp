@@ -1,4 +1,4 @@
-﻿using HotelApp.DAL.Models.Result;
+﻿using HotelApp.Domain.Models.Result;
 
 namespace HotelApp.DAL.Interfaces;
 

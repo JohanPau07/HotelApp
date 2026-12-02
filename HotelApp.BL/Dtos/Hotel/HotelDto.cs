@@ -1,4 +1,4 @@
-﻿using HotelApp.DAL.Models.Base;
+﻿using HotelApp.Domain.Models.Base;
 
 namespace HotelApp.BL.Dtos.Hotel;
 

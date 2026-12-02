@@ -1,4 +1,4 @@
-﻿using HotelApp.DAL.Models;
+﻿using HotelApp.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace HotelApp.DAL.Data;

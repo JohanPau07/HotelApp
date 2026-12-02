@@ -1,8 +1,8 @@
 ﻿using HotelApp.DAL.Data;
 using HotelApp.DAL.Interfaces;
-using HotelApp.DAL.Models;
-using HotelApp.DAL.Models.Objects.Block;
-using HotelApp.DAL.Models.Result;
+using HotelApp.Domain.Models;
+using HotelApp.Domain.Models.Objects.Block;
+using HotelApp.Domain.Models.Result;
 using Microsoft.EntityFrameworkCore;
 
 namespace HotelApp.DAL.Repositories;

@@ -2,7 +2,7 @@
 using HotelApp.BL.Dtos.Guest;
 using HotelApp.BL.Dtos.Reservation;
 using HotelApp.BL.Interfaces;
-using HotelApp.DAL.Models;
+using HotelApp.Domain.Models;
 using HotelApp.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;

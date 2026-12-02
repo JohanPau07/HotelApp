@@ -1,5 +1,5 @@
 ﻿using HotelApp.BL.Dtos.Room;
-using HotelApp.DAL.Models;
+using HotelApp.Domain.Models;
 
 namespace HotelApp.BL.Interfaces;
 

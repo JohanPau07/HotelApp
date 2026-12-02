@@ -1,6 +1,6 @@
 ﻿using HotelApp.DAL.Data;
 using HotelApp.DAL.Interfaces;
-using HotelApp.DAL.Models;
+using HotelApp.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace HotelApp.DAL.Repositories;
